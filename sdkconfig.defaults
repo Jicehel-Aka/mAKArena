@@ -1,0 +1,38 @@
+# sdkconfig.defaults
+#
+# Le fichier `sdkconfig` fourni a cote est celui d'AKArt, repris TEL QUEL : meme
+# carte, meme LCD, meme PSRAM octale. C'est LUI qui fait foi. Ce fichier-ci ne
+# sert que de garde-fou pour une reconfiguration depuis zero.
+#
+# Tous les symboles ci-dessous ont ete VERIFIES presents dans le sdkconfig
+# eprouve. Un symbole invente ne provoque qu'un avertissement et n'a aucun effet
+# — c'est pire qu'inutile, ca donne l'illusion d'un reglage.
+
+CONFIG_IDF_TARGET="esp32s3"
+
+# PSRAM obligatoire : la table de transposition du moteur (768 Ko) et l'espace de
+# travail de la recherche y logent. Sans PSRAM le jeu demarre quand meme, mais
+# l'IA est nettement plus faible.
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_TYPE_AUTO=y
+
+# Carte SD en FAT : sauvegardes et captures d'ecran.
+# ATTENTION : LFN_NONE = les noms de fichiers LONGS sont DESACTIVES. Les noms
+# doivent imperativement respecter le format 8.3 (CFG.DAT, GAME.DAT, SHOT0000.BMP).
+# Un nom long est accepte a l'ecriture puis introuvable a la relecture.
+CONFIG_FATFS_LFN_NONE=y
+CONFIG_FATFS_CODEPAGE_437=y
+
+# --- CE QUI N'EST PAS UN SYMBOLE KCONFIG -------------------------------------
+#
+# ZERO_BUFFER_PSRAM n'est PAS une option de configuration : c'est un #define en
+# dur dans components/gamebuino/include_lib/gb_config.h.
+#
+#     #define ZERO_BUFFER_PSRAM   // 1 SRAM video buffer, no double buffer
+#
+# Il signifie : un seul framebuffer, en SRAM (320x240x2 = 150 Ko), pas de double
+# buffering -> tout est redessine a chaque image, puis graphics_present().
+# Le mettre ici sous forme de CONFIG_ZERO_BUFFER_PSRAM=y ne fait STRICTEMENT rien
+# et provoque l'avertissement « unknown kconfig symbol ». Pour le changer, il faut
+# editer gb_config.h.
